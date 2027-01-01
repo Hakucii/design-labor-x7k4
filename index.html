@@ -3628,10 +3628,20 @@ button.n-weiter{border:0;font:inherit;font-weight:700;font-size:16px;cursor:poin
 .n-kopf .n-rund,.n-kopf .n-marke,.n-kopf .n-schritte a[aria-current] span{background:color-mix(in srgb,var(--n-bg) 72%,transparent)}
 @media(min-width:900px){.n-schritte a b{background:color-mix(in srgb,var(--n-bg) 72%,transparent)}.n-schritte a:has(~a[aria-current]) b,.n-schritte a[aria-current] b{background:var(--primary)}}
 @media(max-width:899.98px){.n-kopf .n-schritte a[aria-current]{background:color-mix(in srgb,var(--n-bg) 72%,transparent);border-radius:99px;padding:0 10px}}
+/* Die Insel ist fast ungetrübt (man sieht scharf, was dahinter liegt); nur die kleinen Flächen für Name, Schritt und Knöpfe sind leicht milchig, damit ihre Schrift lesbar bleibt */
+.n-kopf::before{background:color-mix(in srgb,var(--n-bg) 3%,transparent);-webkit-backdrop-filter:blur(1.5px) saturate(1.4);backdrop-filter:blur(1.5px) saturate(1.4)}
+.n-kopf .n-rund,.n-kopf .n-marke,.n-kopf .n-schritte a[aria-current] span{background:color-mix(in srgb,var(--n-bg) 34%,transparent);-webkit-backdrop-filter:blur(9px) saturate(1.5);backdrop-filter:blur(9px) saturate(1.5)}
+@media(min-width:900px){.n-schritte a b{background:color-mix(in srgb,var(--n-bg) 34%,transparent);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}.n-schritte a:has(~a[aria-current]) b,.n-schritte a[aria-current] b{background:var(--primary)}}
+@media(max-width:899.98px){.n-kopf .n-schritte a[aria-current]{background:color-mix(in srgb,var(--n-bg) 34%,transparent);-webkit-backdrop-filter:blur(9px) saturate(1.5);backdrop-filter:blur(9px) saturate(1.5)}.n-kopf .n-schritte a[aria-current] span{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* Eine Schicht statt drei: Die Insel hat nur noch einen Rand (kein zweiter Lichtrand innen), der Seitenname steht ohne eigene Fläche direkt auf dem Glas */
+.n-kopf::before{border:1px solid color-mix(in srgb,white 46%,transparent);box-shadow:0 14px 40px -18px rgba(0,0,0,.4)}
+:root:not([data-theme=light]) .n-kopf::before{border-color:color-mix(in srgb,white 15%,transparent);box-shadow:0 14px 40px -16px rgba(0,0,0,.7)}
+.n-kopf .n-marke{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 0 10px var(--n-bg),0 0 3px var(--n-bg)}
+.n-kopf .n-rund,.n-kopf .n-schritte a[aria-current] span{box-shadow:none}
 /* „Transparenz reduzieren“: alle Glasflächen deckend. Steht als eigene Regel am Ende, weil Safari das Merkmal nicht kennt und eine verneinte Abfrage dort nie gilt (das Glas bliebe aus) */
 @media (prefers-reduced-transparency:reduce){
   .n-kopf::before{background:var(--n-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
-  .n-kopf .n-rund,.n-kopf .n-marke,.n-kopf .n-schritte a[aria-current] span,.n-kopf .n-schritte a b{background:var(--n-bg)}
+  .n-kopf .n-rund,.n-kopf .n-marke,.n-kopf .n-schritte a[aria-current],.n-kopf .n-schritte a[aria-current] span,.n-kopf .n-schritte a b{background:var(--n-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
   :is(#farbe,#stil,#schrift,#effekte,#demo) .n-unten{background:var(--n-fl);-webkit-backdrop-filter:none;backdrop-filter:none;--n-leise:inherit}
   .n-leiste :is(.n-pille:not(.n-fertig,.n-galfest),.n-rund){background:var(--n-fl);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
