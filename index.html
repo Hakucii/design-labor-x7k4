@@ -3638,10 +3638,20 @@ button.n-weiter{border:0;font:inherit;font-weight:700;font-size:16px;cursor:poin
 :root:not([data-theme=light]) .n-kopf::before{border-color:color-mix(in srgb,white 15%,transparent);box-shadow:0 14px 40px -16px rgba(0,0,0,.7)}
 .n-kopf .n-marke{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 0 10px var(--n-bg),0 0 3px var(--n-bg)}
 .n-kopf .n-rund,.n-kopf .n-schritte a[aria-current] span{box-shadow:none}
+/* Handy, vor Schritt 1 (Auftakt und Frage zur Leiste): Die Anzeige steht auf 0/10, damit die Fortschrittsleiste schon zu sehen ist */
+@media(max-width:899.98px){.n-schritte:not(:has(a[aria-current]))::after{content:"0/10";align-self:center;padding:0 10px;min-height:44px;display:flex;align-items:center;border-radius:99px;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--primary);background:color-mix(in srgb,var(--n-bg) 34%,transparent);-webkit-backdrop-filter:blur(9px) saturate(1.5);backdrop-filter:blur(9px) saturate(1.5)}}
+/* Am Ende des Auftakts blendet „Überspringen“ zusammen mit der Vorschau aus, statt allein auf leerer Fläche zu stehen */
+@keyframes v-ueber-weg{to{opacity:0;visibility:hidden}}
+@supports (animation-timeline:view()){:root:not([data-ruhig]) .v-ueber{animation:v-ueber-weg linear both;animation-timeline:--reise;animation-range:contain 86% contain 97%}}
+/* Safari zeichnet den Text nicht, wenn ein Element in der Schrittanzeige (die ihren Überlauf abschneidet) den Hintergrund weichzeichnet: dort keine Unschärfe, dafür etwas dichtere Fläche */
+.n-kopf .n-schritte a,.n-kopf .n-schritte a b,.n-kopf .n-schritte a span,.n-kopf .n-schritte::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.n-kopf .n-schritte a[aria-current] span{background:color-mix(in srgb,var(--n-bg) 55%,transparent)}
+@media(min-width:900px){.n-schritte a b{background:color-mix(in srgb,var(--n-bg) 55%,transparent)}.n-schritte a:has(~a[aria-current]) b,.n-schritte a[aria-current] b{background:var(--primary)}}
+@media(max-width:899.98px){.n-kopf .n-schritte a[aria-current],.n-kopf .n-schritte::after{background:color-mix(in srgb,var(--n-bg) 55%,transparent)}.n-kopf .n-schritte a[aria-current] span{background:none}}
 /* „Transparenz reduzieren“: alle Glasflächen deckend. Steht als eigene Regel am Ende, weil Safari das Merkmal nicht kennt und eine verneinte Abfrage dort nie gilt (das Glas bliebe aus) */
 @media (prefers-reduced-transparency:reduce){
   .n-kopf::before{background:var(--n-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
-  .n-kopf .n-rund,.n-kopf .n-marke,.n-kopf .n-schritte a[aria-current],.n-kopf .n-schritte a[aria-current] span,.n-kopf .n-schritte a b{background:var(--n-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .n-kopf .n-rund,.n-kopf .n-marke,.n-kopf .n-schritte::after,.n-kopf .n-schritte a[aria-current],.n-kopf .n-schritte a[aria-current] span,.n-kopf .n-schritte a b{background:var(--n-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
   :is(#farbe,#stil,#schrift,#effekte,#demo) .n-unten{background:var(--n-fl);-webkit-backdrop-filter:none;backdrop-filter:none;--n-leise:inherit}
   .n-leiste :is(.n-pille:not(.n-fertig,.n-galfest),.n-rund){background:var(--n-fl);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
