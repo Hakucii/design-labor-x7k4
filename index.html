@@ -3622,6 +3622,12 @@ button.n-weiter{border:0;font:inherit;font-weight:700;font-size:16px;cursor:poin
 .n-lf-wahl .n-pille{min-width:120px;min-height:56px;justify-content:center;font-size:18px;font-weight:700}
 .n-lf-wahl .n-pille[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
 .n-lf-pfeil{width:18px;height:18px;border:solid var(--primary);border-width:3px 0 0 3px;rotate:45deg;margin-bottom:6px}
+/* Klares Glas: keine weiße Füllung und kein Aufhellen mehr (das las sich wie eine weiße Platte); nur leichte Unschärfe, damit man erkennt, was dahinter vorbeizieht. Die kleinen Flächen für Name, Knöpfe und Punkte halten die Schrift lesbar */
+.n-kopf::before{background:color-mix(in srgb,var(--n-bg) 6%,transparent);-webkit-backdrop-filter:blur(7px) saturate(1.5);backdrop-filter:blur(7px) saturate(1.5);box-shadow:0 14px 40px -18px rgba(0,0,0,.4),inset 0 1.5px 0 color-mix(in srgb,white 55%,transparent),inset 0 -1px 0 rgba(0,0,0,.1)}
+:root:not([data-theme=light]) .n-kopf::before{box-shadow:0 14px 40px -16px rgba(0,0,0,.7),inset 0 1.5px 0 color-mix(in srgb,white 24%,transparent),inset 0 -1px 0 rgba(0,0,0,.3)}
+.n-kopf .n-rund,.n-kopf .n-marke,.n-kopf .n-schritte a[aria-current] span{background:color-mix(in srgb,var(--n-bg) 72%,transparent)}
+@media(min-width:900px){.n-schritte a b{background:color-mix(in srgb,var(--n-bg) 72%,transparent)}.n-schritte a:has(~a[aria-current]) b,.n-schritte a[aria-current] b{background:var(--primary)}}
+@media(max-width:899.98px){.n-kopf .n-schritte a[aria-current]{background:color-mix(in srgb,var(--n-bg) 72%,transparent);border-radius:99px;padding:0 10px}}
 /* „Transparenz reduzieren“: alle Glasflächen deckend. Steht als eigene Regel am Ende, weil Safari das Merkmal nicht kennt und eine verneinte Abfrage dort nie gilt (das Glas bliebe aus) */
 @media (prefers-reduced-transparency:reduce){
   .n-kopf::before{background:var(--n-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -3630,7 +3636,7 @@ button.n-weiter{border:0;font:inherit;font-weight:700;font-size:16px;cursor:poin
   .n-leiste :is(.n-pille:not(.n-fertig,.n-galfest),.n-rund){background:var(--n-fl);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 /* Die stehende Bühne reicht bis unter die Glasleiste: Ihr Farbgrund und was nach oben hinausläuft, scheint durch das Glas. Der Rand hält den Inhalt an seinem Platz */
-:is(#anfang,#farbe,#stil,#schrift,#effekte,#demo,#grund)>.n-steh{top:0;border-top:var(--n-kopf) solid transparent;overflow-clip-margin:var(--n-kopf)}
+:is(#anfang,#farbe,#stil,#schrift,#effekte,#demo,#grund)>.n-steh{top:0;border-top:var(--n-kopf) solid transparent;background-origin:border-box;overflow-clip-margin:var(--n-kopf)}
 @media(max-width:899.98px){.n-kopf .n-schritte a[aria-current] span{background:none;box-shadow:none}} /* am Handy steht der Schrittname ohne eigene Fläche */
 .n-kopf .n-balken{display:none} /* die Linie klebte am Handy wie ein Strich unter der Insel; „2/10“ und die Leuchtspur zeigen den Fortschritt */
 /* schmales Handy: Die Schrittzahl bleibt immer ganz sichtbar, notfalls kürzt sich der Name */
