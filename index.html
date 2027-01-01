@@ -3577,6 +3577,9 @@ button.n-weiter{border:0;font:inherit;font-weight:700;font-size:16px;cursor:poin
   #demo>.n-steh{--dreh:130;--form:conic-gradient(from 200deg at 50% 50%,var(--o1),transparent 30%,var(--o2) 55%,transparent 80%,var(--o1))}
   #grund>.n-steh{--dreh:175;--form:linear-gradient(180deg,var(--o1),transparent 55%)}
 }
+/* Schritt Ergebnis: Die Vorschau lässt sich sofort rollen und bedienen, ohne erst „Antippen zum Ausprobieren“ */
+#demo .n-schirm:not([data-frei]) .n-fest{pointer-events:auto}
+#demo .n-schirm>.n-frei{display:none}
 .mini,.mini .k{display:block}.mini>.grund{display:grid}
 /* Weniger Bewegung und weniger Durchsicht */
 [data-ruhig] *,[data-ruhig] *::before,[data-ruhig] *::after{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
@@ -6114,8 +6117,8 @@ $$(".n-sz .n-schirm").forEach(s => { const b = h(`<button type="button" class="n
   const bald = () => { if (!lauf) lauf = requestAnimationFrame(bild); };
   /* gleite: fährt die Seite langsam und weich an eine Stelle; jede Eingabe des Nutzers bricht ab */
   let gl = 0, grenze = null, fahrt = false, sperre = false, sperrSeit = 0; const stopp = () => { cancelAnimationFrame(gl); gl = 0; if (fahrt) { fahrt = false; sperre = true; sperrSeit = performance.now(); } };
-  /* gleite: fährt in ruhigem, gleichmäßigem Tempo zur Ansicht z; ein ganzer Schritt dauert rund 1,5 s, damit man den Aufbau sieht. Kurze Wege bleiben flink */
-  const gleite = z => { stopp(); const a = scrollY, t0 = performance.now(), w = Math.abs(z - a), d = w < 80 ? 380 : klemm(w / (QH * S) * 1500, 700, 1700), f = t => { const p = klemm((t - t0) / d, 0, 1), e = (1 - Math.cos(Math.PI * p)) / 2; scrollTo({ top: a + (z - a) * e, behavior: "instant" }); if (p < 1) gl = requestAnimationFrame(f); else { gl = 0; if (fahrt) { fahrt = false; sperre = true; sperrSeit = performance.now(); } } }; gl = requestAnimationFrame(f); };
+  /* gleite: rastet weich zur Ansicht z ein, je nach Weg in 0,3 bis 0,9 s. Das Scrollen selbst folgt der Hand in Echtzeit */
+  const gleite = z => { stopp(); const a = scrollY, t0 = performance.now(), w = Math.abs(z - a), d = klemm(w * 1.8, 320, 900), f = t => { const p = klemm((t - t0) / d, 0, 1), e = (1 - Math.cos(Math.PI * p)) / 2; scrollTo({ top: a + (z - a) * e, behavior: "instant" }); if (p < 1) gl = requestAnimationFrame(f); else { gl = 0; if (fahrt) { fahrt = false; sperre = true; sperrSeit = performance.now(); } } }; gl = requestAnimationFrame(f); };
   /* raste: bleibt das Scrollen mitten in einem Wechsel stehen, korrigiert die Seite langsam zur nächsten fertigen Ansicht (in Scrollrichtung, sobald man die Ansicht um mehr als 40 px verlassen hat, sonst zurück). Auf einer fertigen Ansicht passiert nichts */
   /* punkte: alle fertigen Ansichten als [Lage, Weg, auf dem die Ansicht fertig steht] */
   const punkte = () => { const q = QH * S, l = [], a0 = oben(an) - K, g0 = oben(gr) - K; if (LAGE.get(rs)[1] > 3 * SV) for (const y of RAST) l.push([oben(rs) + y * SV - K, .14 * SV]); /* nur wenn der Auftakt als Scroll-Geschichte läuft */ for (let k = 0; k < fAnz; k++) l.push([a0 + k * q, k < fAnz - 1 ? .12 * q : HALT * S]); VS.forEach(v => { const e = v === ef ? eAnz - 1 : 0; for (let k = 0; k < e; k++) l.push([oben(v) - K + k * q, .12 * q]); l.push([oben(v) - K + e * q, HALT * S]); }); for (let k = 0; k < gAnz; k++) l.push([g0 + k * q, .12 * q]); return l; };
@@ -6133,16 +6136,6 @@ $$(".n-sz .n-schirm").forEach(s => { const b = h(`<button type="button" class="n
   const vonBsp = e => !e.isTrusted && !!e.target?.closest?.(".n-fest,#v-ger");
   let schwung = 0, klick = 0; const ruht = () => { const y = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => { if (scrollY !== y || performance.now() - schwung < 170) { clearTimeout(ruhe); ruhe = setTimeout(ruht, 170); return; } grenze = null; raste(); })); }; /* erst wenn die Seite zwei Bilder lang wirklich steht: baut ein Wechsel (etwa die nächste Kategorie der Effekte) länger als 170 ms, liefe die Uhr sonst mitten im Schwung ab, die Grenze fiele und eine Ansicht würde übersprungen */
   /* Der Nachlauf eines Trackpads wird schwächer; wird das Rad wieder stärker (oder dreht nach 0,7 s gleich stark weiter), ist das ein neuer Schwung und die Grenze fällt. Sonst hielte der Nachlauf die Seite fest, bis man die Maus bewegt */
-  /* Fahrt: Ein Dreh am Rad startet den Aufbau der nächsten Ansicht. Der läuft dann von selbst durch und rastet ein; was das Rad währenddessen und im Nachlauf noch schickt, zählt nicht, so wird nichts übersprungen. Ein neuer Dreh (Pause oder wieder stärker) startet die nächste Fahrt. In eigenen Rollflächen (Auswahlfenster, freigeschaltete Vorschau, Textfelder) und außerhalb der Schritte rollt die Seite wie gewohnt */
-  let fZeit = 0, fAlt = 0, fHoch = 0, fRicht = 0;
-  /* rollt: unter dem Zeiger liegt eine Fläche, die in diese Richtung selbst noch rollen kann (Stil-Galerie, lange Frage-Karte): Dann gehört das Rad ihr */
-  const rollt = (el, dy) => { for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY) && (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0)) return true; return false; };
-  addEventListener("wheel", e => { if (ruhig() || e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || vonBsp(e) || e.target.closest?.(".n-unten,[data-frei] .n-fest,textarea,select,dialog,.n-blatt") || rollt(e.target, e.deltaY)) return;
-    const t = performance.now(), d = Math.abs(e.deltaY), neuDreh = t - fZeit > 180 || (fHoch = d > fAlt * 1.25 + 3 ? fHoch + 1 : 0) >= 2 || Math.sign(e.deltaY) !== fRicht || t - sperrSeit > 700 && d >= fAlt && d >= 50; /* auch: andere Richtung, oder eine Rastenmaus dreht gleichmäßig weiter (der Nachlauf eines Trackpads fällt ab) */ fZeit = t; fAlt = d;
-    if (fahrt) return e.preventDefault(); if (sperre) { if (!neuDreh) return e.preventDefault(); sperre = false; fHoch = 0; }
-    const l = punkte(), y = scrollY; if (y < l[0][0] - 1 || y > l.at(-1)[0] + 1) return; let n = 0; l.forEach((p, k) => { if (p[0] <= y + 1) n = k; });
-    const z = e.deltaY > 0 ? l[n + 1]?.[0] : y > l[n][0] + 1 ? l[n][0] : l[n - 1]?.[0]; if (z == null) return; /* am Rand der Schritte geht es frei weiter */
-    e.preventDefault(); grenze = null; gleite(z); fahrt = true; fRicht = Math.sign(e.deltaY); }, { passive: false });
   let radAlt = 0, gSeit = 0, hoch = 0, gleich = 0; /* erst zwei steigende oder drei nicht fallende Werte in Folge zählen, ein Ausreißer nicht */
   addEventListener("wheel", e => { const t = performance.now(), d = Math.abs(e.deltaY); schwung = t; if (!d) return; hoch = d > radAlt * 1.25 + 3 ? hoch + 1 : 0; gleich = d >= radAlt && d > 20 ? gleich + 1 : 0; if (grenze && (t - gSeit > 220 && hoch >= 2 || t - gSeit > 700 && gleich >= 3)) { grenze = null; hoch = gleich = 0; } radAlt = d; }, { passive: true }); addEventListener("touchmove", () => { schwung = performance.now(); }, { passive: true }); addEventListener("click", e => { if (vonBsp(e)) return; klick = performance.now(); grenze = null; }, true);
   addEventListener("scroll", () => { const y = scrollY, t = performance.now();
