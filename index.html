@@ -3583,23 +3583,26 @@ button.n-weiter{border:0;font:inherit;font-weight:700;font-size:16px;cursor:poin
 /* Kopfleiste als schwebende Insel: löst sich vom Rand, Glas mit Schatten. Der aktuelle Schritt leuchtet in der Grundfarbe */
 .n-kopf{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0;padding:0 18px 0 28px;isolation:isolate} /* die Leiste selbst behält ihre Höhe (danach rechnet die Regie), die Insel ist nur gemalt */
 .n-kopf::before{content:"";position:absolute;inset:6px 10px 2px;z-index:-1;border-radius:99px;background:var(--n-bg);border:1px solid color-mix(in srgb,var(--n-text) 12%,transparent);box-shadow:0 12px 36px -14px rgba(0,0,0,.4),inset 0 1px 0 color-mix(in srgb,#fff 30%,transparent)}
-@media not (prefers-reduced-transparency:reduce){.n-kopf::before{background:color-mix(in srgb,var(--n-bg) 46%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7)}}
+@media not (prefers-reduced-transparency:reduce){.n-kopf::before{background:color-mix(in srgb,var(--n-bg) 15%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7)}}
 .n-kopf .n-balken{left:36px;width:calc(100% - 72px);bottom:2px;border-radius:2px}
 .n-schritte a[aria-current] b{color:var(--primary)}
 @media(min-width:900px){
   /* Leuchtspur: zehn verbundene Punkte, erledigte gefüllt, der aktuelle leuchtet, kommende leer */
   .n-kopf .n-balken{display:none}
-  .n-schritte a{position:relative;min-width:50px;padding:0}
+  .n-schritte{--sw:clamp(50px,6.2vw,96px)} /* Abstand von Punkt zu Punkt, wächst mit dem Fenster */
+  .n-schritte a{position:relative;min-width:var(--sw);padding:0}
   .n-schritte a b{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--n-bg);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--n-text) 24%,transparent);font-size:12px}
   .n-schritte a+a::before{content:"";position:absolute;right:50%;top:50%;width:100%;height:2px;margin-top:-1px;background:color-mix(in srgb,var(--n-text) 16%,transparent)}
   .n-schritte a:has(~a[aria-current])+a::before{background:var(--primary)}
   .n-schritte a:has(~a[aria-current]) b,.n-schritte a[aria-current] b{background:var(--primary);color:var(--on-primary);box-shadow:none}
-  .n-schritte a[aria-current]{background:none;box-shadow:none;padding:0 6px 0 11px}
-  .n-schritte a[aria-current]::before{right:auto;left:-25px;width:50px} /* der aktuelle Schritt ist breiter (Name), die Linie reicht nur bis zum Punkt davor */
+  .n-schritte a[aria-current]{background:none;box-shadow:none;padding:0 6px 0 calc((var(--sw) - 28px)/2)}
+  .n-schritte a[aria-current]::before{right:auto;left:calc(var(--sw)/-2);width:var(--sw)} /* der aktuelle Schritt ist breiter (Name), die Linie reicht nur bis zum Punkt davor */
   .n-schritte a[aria-current] b{box-shadow:0 0 0 5px color-mix(in srgb,var(--primary) 24%,transparent),0 0 20px 1px var(--primary)}
   .n-schritte a[aria-current] span{position:relative;z-index:1;padding:4px 10px;margin-left:2px;border-radius:99px;background:var(--n-bg);font-weight:700}
   :root:not([data-ruhig]) .n-schritte b,:root:not([data-ruhig]) .n-schritte a::before{transition:background .45s,box-shadow .45s,color .45s}
 }
+/* klares Glas: der Name der Seite bekommt eine eigene milchige Fläche, damit er über dunklen Vorschauen lesbar bleibt */
+@media not (prefers-reduced-transparency:reduce){.n-marke{padding:6px 12px 6px 10px;margin-left:-10px;border-radius:99px;background:color-mix(in srgb,var(--n-bg) 62%,transparent)}}
 .mini,.mini .k{display:block}.mini>.grund{display:grid}
 /* Weniger Bewegung und weniger Durchsicht */
 [data-ruhig] *,[data-ruhig] *::before,[data-ruhig] *::after{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
